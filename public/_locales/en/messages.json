@@ -19,10 +19,6 @@
     "message": "Checks passed:",
     "description": "Progress bar text"
   },
-  "footer_more_info": {
-    "message": "Inspired by",
-    "description": "Footer link text"
-  },
   "button_refresh": {
     "message": "Refresh",
     "description": "Refresh button"
@@ -278,5 +274,37 @@
   "toast_filter_toggled": {
     "message": "Filter toggled",
     "description": "Toast filter toggled"
+  },
+  "report_bug_button": {
+    "message": "Report Bug",
+    "description": "Report bug button"
+  },
+  "export_report_button": {
+    "message": "Export Report",
+    "description": "Export report button"
+  },
+  "analyzing_website": {
+    "message": "Analyzing website...",
+    "description": "Analyzing loading message"
+  },
+  "failed_to_analyze": {
+    "message": "Failed to analyze website",
+    "description": "Failed to analyze error message"
+  },
+  "showing_all_checks": {
+    "message": "Showing all checks",
+    "description": "Toast showing all checks"
+  },
+  "showing_incomplete_only": {
+    "message": "Showing incomplete only",
+    "description": "Toast showing incomplete only"
+  },
+  "no_failed_checks": {
+    "message": "No failed checks found!",
+    "description": "Export panel no failed checks"
+  },
+  "no_incomplete_checks": {
+    "message": "No incomplete checks",
+    "description": "Export panel placeholder"
   }
 }

@@ -15,7 +15,7 @@ export async function checkImageAlt(): Promise<CheckResult> {
         : hasAltOnAll
           ? `All ${allImages.length} images have alt attributes`
           : `${imagesWithoutAlt.length} of ${allImages.length} images missing alt attributes`,
-    link: 'http://accessibility.psu.edu/images',
+    link: 'https://www.w3.org/WAI/tutorials/images/',
     description: "Image 'alt' attribute tips",
   };
 }

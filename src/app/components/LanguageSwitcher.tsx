@@ -1,4 +1,4 @@
-import { useLanguage } from '../hooks/useLanguage';
+import { useLanguageContext } from '../contexts/LanguageContext';
 import './LanguageSwitcher.css';
 
 interface LanguageSwitcherProps {
@@ -6,7 +6,7 @@ interface LanguageSwitcherProps {
 }
 
 export function LanguageSwitcher({ onLanguageChange }: LanguageSwitcherProps) {
-  const { language, changeLanguage } = useLanguage();
+  const { language, changeLanguage } = useLanguageContext();
 
   const handleChange = (lang: 'en' | 'vi' | 'auto') => {
     changeLanguage(lang);

@@ -13,8 +13,7 @@ export async function checkImageOptimization(): Promise<CheckResult> {
   }
 
   let lazyLoadCount = 0;
-  let missingAltCount = 0;
-  let totalImages = images.length;
+  const totalImages = images.length;
 
   images.forEach((img) => {
     // Check lazy loading
@@ -22,10 +21,6 @@ export async function checkImageOptimization(): Promise<CheckResult> {
       lazyLoadCount++;
     }
     
-    // Check alt (for context)
-    if (!img.alt) {
-      missingAltCount++;
-    }
   });
 
   const lazyPercentage = Math.round((lazyLoadCount / totalImages) * 100);

@@ -14,7 +14,7 @@ export async function checkFavicon(): Promise<CheckResult> {
     name: 'check_favicon',
     status: hasFavicon ? 'pass' : 'fail',
     message: hasFavicon ? 'Favicon found' : 'No favicon detected',
-    link: 'http://www.xiconeditor.com/',
-    description: 'Online favicon generator',
+    link: 'https://favicon.io/',
+    description: 'Modern favicon generator',
   };
 }

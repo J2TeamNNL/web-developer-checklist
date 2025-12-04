@@ -29,6 +29,7 @@ Chrome Extension để kiểm tra website theo best practices - SEO, Performance
 3. Mở Chrome → `chrome://extensions/`
 4. Bật **Developer mode**
 5. Click **Load unpacked** → Chọn thư mục `dist/`
+📖 **Hướng dẫn chi tiết & tài liệu nội bộ**: xem [.todo/INTERNAL_DOCS.md](.todo/INTERNAL_DOCS.md)
 
 ### Từ Chrome Web Store
 

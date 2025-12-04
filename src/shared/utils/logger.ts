@@ -155,6 +155,10 @@ class Logger {
 export const logger = new Logger();
 
 // Make it available globally for debugging in console
+interface WindowWithLogger extends Window {
+  extensionLogger?: Logger;
+}
+
 if (typeof window !== 'undefined') {
-  (window as any).extensionLogger = logger;
+  (window as WindowWithLogger).extensionLogger = logger;
 }

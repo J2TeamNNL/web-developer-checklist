@@ -11,7 +11,7 @@ export async function checkFriendlyUrls(): Promise<CheckResult> {
     message: isFriendly
       ? 'URL is friendly (no query parameters)'
       : 'URL contains query parameters',
-    link: 'http://www.techterms.com/definition/friendly_url',
+    link: 'https://developers.google.com/search/docs/crawling-indexing/url-structure',
     description: 'Explanation and guide',
   };
 }

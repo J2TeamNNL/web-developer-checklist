@@ -1,6 +1,8 @@
+import { useI18n } from '../hooks/useI18n';
 import './ReportBugButton.css';
 
 export function ReportBugButton() {
+  const { t } = useI18n();
   const handleClick = () => {
     console.log('🐛 [User] Report Bug link clicked - Opening Messenger');
   };
@@ -12,9 +14,9 @@ export function ReportBugButton() {
       rel="noopener noreferrer"
       className="report-bug-btn"
       onClick={handleClick}
-      title="Report bug via Messenger"
+      title={t('report_bug_button')}
     >
-      🐛 Report Bug
+      🐛 {t('report_bug_button')}
     </a>
   );
 }

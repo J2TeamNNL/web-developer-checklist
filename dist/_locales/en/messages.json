@@ -1,0 +1,310 @@
+{
+  "extensionName": {
+    "message": "Web Developer Checklist",
+    "description": "Name of the extension"
+  },
+  "extensionDescription": {
+    "message": "Analyze websites for best practices violations - SEO, Mobile, Accessibility, Performance & more",
+    "description": "Description of the extension"
+  },
+  "commandDescription": {
+    "message": "Open Web Developer Checklist",
+    "description": "Description of the keyboard shortcut command"
+  },
+  "header_title": {
+    "message": "Web Developer Checklist",
+    "description": "Header title"
+  },
+  "progress_checks_passed": {
+    "message": "Checks passed:",
+    "description": "Progress bar text"
+  },
+  "button_refresh": {
+    "message": "Refresh",
+    "description": "Refresh button"
+  },
+  "button_export": {
+    "message": "Export",
+    "description": "Export button"
+  },
+  "theme_light": {
+    "message": "Light Mode",
+    "description": "Light theme"
+  },
+  "theme_dark": {
+    "message": "Dark Mode",
+    "description": "Dark theme"
+  },
+  "theme_auto": {
+    "message": "Auto Mode",
+    "description": "Auto theme (system)"
+  },
+  "category_seo": {
+    "message": "SEO",
+    "description": "SEO category"
+  },
+  "category_mobile": {
+    "message": "Mobile",
+    "description": "Mobile category"
+  },
+  "category_usability": {
+    "message": "Usability",
+    "description": "Usability category"
+  },
+  "category_accessibility": {
+    "message": "Accessibility",
+    "description": "Accessibility category"
+  },
+  "category_social": {
+    "message": "Social Media",
+    "description": "Social Media category"
+  },
+  "category_performance": {
+    "message": "Performance",
+    "description": "Performance category"
+  },
+  "category_security": {
+    "message": "Security",
+    "description": "Security category"
+  },
+  "category_analytics": {
+    "message": "Analytics",
+    "description": "Analytics category"
+  },
+  "check_structured_data": {
+    "message": "Structured Data for Google Search",
+    "description": "Structured data check"
+  },
+  "check_meta_description": {
+    "message": "Meta description",
+    "description": "Meta description check"
+  },
+  "check_canonical_url": {
+    "message": "Canonical URL",
+    "description": "Canonical URL check"
+  },
+  "check_robots_meta": {
+    "message": "Robots meta tag",
+    "description": "Robots meta tag check"
+  },
+  "check_page_title": {
+    "message": "Page title",
+    "description": "Page title check"
+  },
+  "check_headings_hierarchy": {
+    "message": "Headings hierarchy",
+    "description": "Headings hierarchy check"
+  },
+  "check_robots_txt": {
+    "message": "Website has a robots.txt file",
+    "description": "Robots.txt check"
+  },
+  "check_viewport": {
+    "message": "Viewport meta tag",
+    "description": "Viewport check"
+  },
+  "check_media_queries": {
+    "message": "CSS Media Queries",
+    "description": "Media queries check"
+  },
+  "check_touch_target_size": {
+    "message": "Touch target size",
+    "description": "Touch target size check"
+  },
+  "check_text_readability": {
+    "message": "Text readability on mobile",
+    "description": "Text readability check"
+  },
+  "check_favicon": {
+    "message": "Favicon",
+    "description": "Favicon check"
+  },
+  "check_friendly_urls": {
+    "message": "Use friendly URLs",
+    "description": "Friendly URLs check"
+  },
+  "check_html_validation": {
+    "message": "HTML validation",
+    "description": "HTML validation check"
+  },
+  "check_landmarks": {
+    "message": "WAI-ARIA Landmarks",
+    "description": "Landmarks check"
+  },
+  "check_aria_roles": {
+    "message": "ARIA Roles and Labels",
+    "description": "ARIA roles check"
+  },
+  "check_form_labels": {
+    "message": "Form Labels",
+    "description": "Form labels check"
+  },
+  "check_color_contrast": {
+    "message": "Color Contrast",
+    "description": "Color contrast check"
+  },
+  "check_image_alt": {
+    "message": "Use 'alt' attributes on images",
+    "description": "Image alt check"
+  },
+  "check_opengraph": {
+    "message": "OpenGraph Protocol",
+    "description": "OpenGraph check"
+  },
+  "check_ios_integration": {
+    "message": "Apple iOS",
+    "description": "iOS integration check"
+  },
+  "check_dom_size": {
+    "message": "Number of DOM elements",
+    "description": "DOM size check"
+  },
+  "check_image_optimization": {
+    "message": "Image optimization (lazy loading)",
+    "description": "Image optimization check"
+  },
+  "check_fonts_loading": {
+    "message": "Fonts loading strategy",
+    "description": "Fonts loading check"
+  },
+  "check_resource_hints": {
+    "message": "Resource hints (preload, prefetch)",
+    "description": "Resource hints check"
+  },
+  "check_https": {
+    "message": "HTTPS Usage",
+    "description": "HTTPS check"
+  },
+  "check_google_analytics": {
+    "message": "Google Analytics",
+    "description": "Google Analytics check"
+  },
+  "check_google_tag_manager": {
+    "message": "Google Tag Manager",
+    "description": "Google Tag Manager check"
+  },
+  "check_facebook_pixel": {
+    "message": "Facebook Pixel",
+    "description": "Facebook Pixel check"
+  },
+  "status_loading": {
+    "message": "Loading...",
+    "description": "Loading state"
+  },
+  "status_error": {
+    "message": "Error checking",
+    "description": "Error state"
+  },
+  "learn_more": {
+    "message": "Learn more",
+    "description": "Learn more link"
+  },
+  "category_quality": {
+    "message": "Code Quality",
+    "description": "Code Quality category"
+  },
+  "category_privacy": {
+    "message": "Privacy",
+    "description": "Privacy category"
+  },
+  "check_xml_sitemap": {
+    "message": "XML Sitemap",
+    "description": "XML Sitemap check"
+  },
+  "check_twitter_cards": {
+    "message": "Twitter Cards",
+    "description": "Twitter Cards check"
+  },
+  "check_hreflang": {
+    "message": "Hreflang Tags",
+    "description": "Hreflang tags check"
+  },
+  "check_csp": {
+    "message": "Content Security Policy",
+    "description": "CSP check"
+  },
+  "check_mixed_content": {
+    "message": "Mixed Content",
+    "description": "Mixed content check"
+  },
+  "check_console_errors": {
+    "message": "JavaScript Errors",
+    "description": "Console errors check"
+  },
+  "check_broken_links": {
+    "message": "Broken Links",
+    "description": "Broken links check"
+  },
+  "check_cookie_consent": {
+    "message": "Cookie Consent (GDPR)",
+    "description": "Cookie consent check"
+  },
+  "check_privacy_policy": {
+    "message": "Privacy Policy",
+    "description": "Privacy policy check"
+  },
+  "language_switcher": {
+    "message": "Language",
+    "description": "Language switcher"
+  },
+  "filter_all": {
+    "message": "Show All",
+    "description": "Show all checks"
+  },
+  "filter_incomplete": {
+    "message": "Incomplete Only",
+    "description": "Show incomplete only"
+  },
+  "export_button": {
+    "message": "Export to List",
+    "description": "Export button"
+  },
+  "copy_button": {
+    "message": "Copy to Clipboard",
+    "description": "Copy button"
+  },
+  "toast_copied": {
+    "message": "Copied to clipboard!",
+    "description": "Toast copied message"
+  },
+  "toast_language_changed": {
+    "message": "Language changed",
+    "description": "Toast language changed"
+  },
+  "toast_filter_toggled": {
+    "message": "Filter toggled",
+    "description": "Toast filter toggled"
+  },
+  "report_bug_button": {
+    "message": "Report Bug",
+    "description": "Report bug button"
+  },
+  "export_report_button": {
+    "message": "Export Report",
+    "description": "Export report button"
+  },
+  "analyzing_website": {
+    "message": "Analyzing website...",
+    "description": "Analyzing loading message"
+  },
+  "failed_to_analyze": {
+    "message": "Failed to analyze website",
+    "description": "Failed to analyze error message"
+  },
+  "showing_all_checks": {
+    "message": "Showing all checks",
+    "description": "Toast showing all checks"
+  },
+  "showing_incomplete_only": {
+    "message": "Showing incomplete only",
+    "description": "Toast showing incomplete only"
+  },
+  "no_failed_checks": {
+    "message": "No failed checks found!",
+    "description": "Export panel no failed checks"
+  },
+  "no_incomplete_checks": {
+    "message": "No incomplete checks",
+    "description": "Export panel placeholder"
+  }
+}

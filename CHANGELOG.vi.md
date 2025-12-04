@@ -2,6 +2,41 @@
 
 Tất cả các thay đổi quan trọng của Web Developer Checklist sẽ được ghi lại ở đây.
 
+## [3.2.3] - 2025-11-02
+
+### 🌍 Quốc Tế Hóa Hoàn Toàn
+
+#### Đã Thêm
+- **Bao phủ i18n đầy đủ** - Toàn bộ UI, message và mô tả đều hỗ trợ EN/VI
+- **Mô tả cho từng check** - Hơn 25 mô tả chi tiết cho tất cả checks (song ngữ)
+- **Dịch message của checks** - Hơn 20 mẫu message tự dịch theo trạng thái check
+- **Toast notifications i18n** - Tất cả thông báo đã được dịch
+- **Nhãn nút i18n** - Export, Report Bug và các nút khác đều có bản dịch
+
+#### Đã Sửa
+- **Đổi ngôn ngữ tức thời** - Không cần reload, dùng React Context cho global state
+- **Chuỗi tiếng Anh hard-code** - Toàn bộ text còn sót đã được chuyển sang key i18n
+- **Inject content script** - Cải thiện logic retry với delay tăng dần (1s, 2s, 3s)
+- **Nhận diện tên file động** - Tự phát hiện tên file content script từ manifest
+
+#### Cải Thiện
+- **Footer Dark Mode** - Tăng độ tương phản và khả năng đọc
+- **Liên kết tài liệu** - Cập nhật 6 link cũ sang tài liệu 2024/2025:
+  - `xiconeditor.com` → `favicon.io`
+  - `accessibility.oit.ncsu.edu` → `w3.org/WAI`
+  - `accessibility.psu.edu` → `w3.org/WAI/tutorials`
+  - `cssmediaqueries.com` → MDN
+  - `techterms.com` → Google Search Central
+  - Tài liệu iOS cũ → Apple HIG mới
+
+#### Kỹ Thuật
+- Tạo `LanguageContext` để quản lý global language state
+- Thêm `i18nHelper.ts` với hơn 75 key dịch (EN/VI)
+- Cập nhật `manifest.json` `default_locale` = "en" (chuẩn Chrome Web Store)
+- Kích thước build: 180KB (58KB gzipped)
+
+---
+
 ## [3.2.1] - 2025-11-02
 
 ### 🎨 Cải Thiện UI/UX
@@ -95,6 +130,7 @@ Tất cả các thay đổi quan trọng của Web Developer Checklist sẽ đư
 
 ## Lịch Sử Phiên Bản
 
+- **v3.2.3** (2/11/2025) - Hoàn thiện i18n, tối ưu dark mode, cập nhật tài liệu
 - **v3.2.0** (2/11/2025) - Ứng dụng toàn trang với chuyển ngôn ngữ, lọc, xuất
 - **v3.1.0** (2/11/2025) - Thêm 9 checks, 2 danh mục mới
 - **v3.0.0** (1/11/2025) - Viết lại hiện đại với 27 checks, Manifest V3

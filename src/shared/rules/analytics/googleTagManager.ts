@@ -1,7 +1,11 @@
 import { CheckResult } from '@/shared/types';
 
+interface WindowWithGTM extends Window {
+  google_tag_manager?: unknown;
+}
+
 export async function checkGoogleTagManager(): Promise<CheckResult> {
-  const hasGTM = !!(window as any).google_tag_manager;
+  const hasGTM = !!(window as WindowWithGTM).google_tag_manager;
   const gtmScripts = document.querySelectorAll('script[src*="googletagmanager.com/gtm.js"]');
   const gtmNoscript = document.querySelector('noscript iframe[src*="googletagmanager.com/ns.html"]');
 

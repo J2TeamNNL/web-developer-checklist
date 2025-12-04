@@ -14,7 +14,7 @@ export async function checkLandmarks(): Promise<CheckResult> {
     message: hasLandmarks
       ? `${landmarks.length} ARIA landmarks found`
       : 'No ARIA landmarks found',
-    link: 'http://accessibility.oit.ncsu.edu/blog/2011/06/30/using-aria-landmarks-a-demonstration/',
+    link: 'https://www.w3.org/WAI/ARIA/apg/practices/landmark-regions/',
     description: 'Using Landmarks',
   };
 }

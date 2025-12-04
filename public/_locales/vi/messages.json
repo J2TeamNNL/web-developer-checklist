@@ -19,10 +19,6 @@
     "message": "Kiểm tra đạt:",
     "description": "Text thanh tiến độ"
   },
-  "footer_more_info": {
-    "message": "Thông tin và hỗ trợ",
-    "description": "Text link footer"
-  },
   "button_refresh": {
     "message": "Làm mới",
     "description": "Nút làm mới"
@@ -278,5 +274,37 @@
   "toast_filter_toggled": {
     "message": "Đã thay đổi bộ lọc",
     "description": "Thông báo đổi filter"
+  },
+  "report_bug_button": {
+    "message": "Báo Lỗi",
+    "description": "Nút báo lỗi"
+  },
+  "export_report_button": {
+    "message": "Xuất Báo Cáo",
+    "description": "Nút xuất báo cáo"
+  },
+  "analyzing_website": {
+    "message": "Đang phân tích website...",
+    "description": "Thông báo đang phân tích"
+  },
+  "failed_to_analyze": {
+    "message": "Không thể phân tích website",
+    "description": "Thông báo lỗi phân tích"
+  },
+  "showing_all_checks": {
+    "message": "Hiển thị tất cả",
+    "description": "Toast hiển thị tất cả"
+  },
+  "showing_incomplete_only": {
+    "message": "Chỉ hiển thị chưa hoàn thành",
+    "description": "Toast chỉ hiển thị chưa hoàn thành"
+  },
+  "no_failed_checks": {
+    "message": "Không có check nào bị lỗi!",
+    "description": "Export panel không có lỗi"
+  },
+  "no_incomplete_checks": {
+    "message": "Không có check chưa hoàn thành",
+    "description": "Export panel placeholder"
   }
 }

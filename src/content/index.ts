@@ -288,8 +288,14 @@ function getCategoryForCheck(checkId: string): string {
   return categoryMap[checkId] || 'seo';
 }
 
+// Initialize content script
+console.log('🎯 [Content Script] Loaded and ready:', window.location.href);
+logger.info('Content script initialized', { url: window.location.href }, 'content-script');
+
 // Listen for message from popup to run checks
 chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
+  console.log('📩 [Content Script] Message received:', message.type);
+  
   if (message.type === 'RUN_CHECKS') {
     logger.info('Received RUN_CHECKS message from popup', {}, 'content-script');
     

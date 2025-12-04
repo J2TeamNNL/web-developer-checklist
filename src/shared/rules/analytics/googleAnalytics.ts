@@ -1,12 +1,19 @@
 import { CheckResult } from '@/shared/types';
 
+interface WindowWithGA extends Window {
+  gtag?: unknown;
+  dataLayer?: unknown;
+  ga?: unknown;
+}
+
 export async function checkGoogleAnalytics(): Promise<CheckResult> {
+  const win = window as WindowWithGA;
   // Check for GA4 (gtag.js)
-  const hasGtag = !!(window as any).gtag || !!(window as any).dataLayer;
+  const hasGtag = !!win.gtag || !!win.dataLayer;
   const gtagScripts = document.querySelectorAll('script[src*="googletagmanager.com/gtag"]');
   
   // Check for Universal Analytics (analytics.js)
-  const hasGA = !!(window as any).ga;
+  const hasGA = !!win.ga;
   const gaScripts = document.querySelectorAll('script[src*="google-analytics.com/analytics.js"]');
   
   if (!hasGtag && !hasGA && gtagScripts.length === 0 && gaScripts.length === 0) {

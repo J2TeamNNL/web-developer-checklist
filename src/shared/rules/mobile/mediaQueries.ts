@@ -50,7 +50,7 @@ export async function checkMediaQueries(): Promise<CheckResult> {
     name: 'check_media_queries',
     status: hasMediaQuery ? 'pass' : 'fail',
     message: hasMediaQuery ? 'Media queries found' : 'No media queries detected',
-    link: 'http://cssmediaqueries.com/what-are-css-media-queries.html',
+    link: 'https://developer.mozilla.org/en-US/docs/Web/CSS/CSS_media_queries/Using_media_queries',
     description: 'Media queries explained',
   };
 }

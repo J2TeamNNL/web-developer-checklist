@@ -2,6 +2,41 @@
 
 All notable changes to Web Developer Checklist will be documented in this file.
 
+## [3.2.3] - 2025-11-02
+
+### 🌍 Full Internationalization
+
+#### Added
+- **Complete i18n Coverage** - All UI elements, messages, and descriptions now support EN/VI
+- **Check Descriptions** - 25+ detailed descriptions for all checks (bilingual)
+- **Check Messages Translation** - 20+ message patterns auto-translate based on check status
+- **Toast Notifications i18n** - All notifications fully translated
+- **Button Labels i18n** - Export, Report Bug, and all buttons translated
+
+#### Fixed
+- **Instant Language Switching** - No reload required, uses React Context for global state
+- **Hardcoded English Strings** - All remaining hardcoded text converted to i18n keys
+- **Content Script Injection** - Improved retry logic with progressive delays (1s, 2s, 3s)
+- **Dynamic Filename Detection** - Content script filename auto-detected from manifest
+
+#### Improved
+- **Footer Dark Mode** - Enhanced contrast and readability
+- **Documentation Links** - Updated 6 outdated links to 2024/2025 resources:
+  - `xiconeditor.com` → `favicon.io`
+  - `accessibility.oit.ncsu.edu` → `w3.org/WAI`
+  - `accessibility.psu.edu` → `w3.org/WAI/tutorials`
+  - `cssmediaqueries.com` → MDN
+  - `techterms.com` → Google Search Central
+  - Old iOS docs → Modern Apple HIG
+
+#### Technical
+- Created `LanguageContext` for global language state management
+- Added `i18nHelper.ts` with 75+ translation keys (EN/VI)
+- Updated `manifest.json` default_locale to "en" (Chrome Web Store standard)
+- Build size: 180KB (58KB gzipped)
+
+---
+
 ## [3.2.1] - 2025-11-02
 
 ### 🎨 UI/UX Improvements

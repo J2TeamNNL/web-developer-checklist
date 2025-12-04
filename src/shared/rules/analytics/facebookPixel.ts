@@ -1,7 +1,11 @@
 import { CheckResult } from '@/shared/types';
 
+interface WindowWithFBQ extends Window {
+  fbq?: unknown;
+}
+
 export async function checkFacebookPixel(): Promise<CheckResult> {
-  const hasFBQ = !!(window as any).fbq;
+  const hasFBQ = !!(window as WindowWithFBQ).fbq;
   const fbScripts = document.querySelectorAll('script[src*="connect.facebook.net"]');
 
   if (!hasFBQ && fbScripts.length === 0) {

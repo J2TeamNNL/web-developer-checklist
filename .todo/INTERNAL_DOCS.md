@@ -1,3 +1,1440 @@
+# 🐛 Hướng Dẫn Debug Extension
+
+## 📋 Cách Xem Logs
+
+### 1. **Console Logs (Real-time)**
+
+#### A. Popup Console
+1. Mở extension popup (click icon hoặc `Ctrl+Shift+D`)
+2. **Right-click** trên popup → chọn **"Inspect"**
+3. Tab **Console** sẽ hiện logs của popup
+4. Logs có emoji để phân biệt:
+   - ℹ️ Info
+   - ⚠️ Warning  
+   - ❌ Error
+   - 🐛 Debug
+
+#### B. Background Service Worker Console
+1. Vào `chrome://extensions/`
+2. Tìm extension "Web Developer Checklist"
+3. Click **"service worker"** (màu xanh) hoặc **"Inspect views: service worker"**
+4. Console sẽ hiển thị logs từ background script
+
+#### C. Content Script Console
+1. Mở website bất kỳ
+2. Press **F12** để mở DevTools
+3. Tab **Console** sẽ hiện logs từ content script khi chạy checks
+4. Filter bằng `[content-script]` để chỉ xem logs của extension
+
+---
+
+### 2. **Storage Logs (Persistent)**
+
+Extension tự động lưu tất cả logs vào `chrome.storage.local` (giữ 100 logs gần nhất).
+
+#### Xem Logs Đã Lưu:
+```javascript
+// Mở Console (bất kỳ đâu trong extension)
+// Chạy lệnh:
+window.extensionLogger.exportLogs().then(logs => console.log(logs))
+```
+
+#### Download Logs Ra File:
+```javascript
+// Mở Popup Console, chạy:
+window.extensionLogger.downloadLogs()
+// File JSON sẽ tự động download: extension-logs-YYYY-MM-DD.json
+```
+
+#### Xóa Logs:
+```javascript
+window.extensionLogger.clearLogs()
+```
+
+---
+
+### 3. **Chrome Storage Viewer**
+
+Xem trực tiếp storage:
+1. Vào `chrome://extensions/`
+2. Tìm extension → Click **"Details"**
+3. Scroll xuống → Click **"Inspect views: service worker"**
+4. Tab **Application** → **Storage** → **Local Storage**
+5. Tìm key `debugLogs` để xem array logs
+
+---
+
+## 🔧 Các Lệnh Debug Hữu Ích
+
+### Console Commands
+
+```javascript
+// 1. Bật/tắt debug mode
+window.extensionLogger.setDebugMode(true)   // Bật
+window.extensionLogger.setDebugMode(false)  // Tắt
+
+// 2. Log thủ công
+window.extensionLogger.info('Test message', { data: 'example' })
+window.extensionLogger.warn('Warning!')
+window.extensionLogger.error('Error occurred', new Error('test'))
+window.extensionLogger.debug('Debug info', { state: 'active' })
+
+// 3. Export logs
+const logs = await window.extensionLogger.exportLogs()
+console.log(JSON.parse(logs))
+
+// 4. Download logs
+window.extensionLogger.downloadLogs()
+
+// 5. Clear logs
+window.extensionLogger.clearLogs()
+```
+
+---
+
+## 📊 Log Format
+
+Mỗi log entry có cấu trúc:
+
+```json
+{
+  "timestamp": 1698401234567,
+  "level": "info",
+  "message": "Starting checks...",
+  "data": { "url": "https://example.com" },
+  "source": "content-script"
+}
+```
+
+**Sources:**
+- `content-script` - Logs từ content script (chạy checks)
+- `background` - Logs từ background service worker
+- `popup` - Logs từ popup UI
+- `app` - Logs chung
+
+---
+
+## 🐞 Troubleshooting Common Issues
+
+### Lỗi: "Could not load file: 'src/content/index.js'"
+
+**Nguyên nhân:** Build chưa tạo file content script đúng.
+
+**Giải pháp:**
+```bash
+# Rebuild extension
+npm run build
+
+# Reload extension trong Chrome:
+# chrome://extensions/ → Click 🔄 (reload)
+```
+
+**Kiểm tra:** File phải tồn tại:
+- `dist/src/content/index.js` ✅
+- `dist/src/background/index.js` ✅
+
+---
+
+### Lỗi: Extension không chạy checks
+
+**Debug steps:**
+
+1. **Kiểm tra Content Script Console:**
+   - F12 trên trang web
+   - Filter logs: `[content-script]`
+   - Xem có log "Starting checks..." không?
+
+2. **Kiểm tra Permissions:**
+   - Extension cần quyền `activeTab`, `scripting`, `storage`
+   - Check trong `chrome://extensions/` → Details
+
+3. **Xem Logs:**
+   ```javascript
+   // Trong Popup Console:
+   window.extensionLogger.exportLogs().then(logs => {
+     const parsed = JSON.parse(logs);
+     const errors = parsed.filter(l => l.level === 'error');
+     console.log('Errors:', errors);
+   })
+   ```
+
+---
+
+### Lỗi: Popup không hiển thị
+
+1. **Check popup console errors:**
+   - Right-click popup → Inspect
+   - Xem tab Console có lỗi gì không
+
+2. **Reload extension:**
+   - `chrome://extensions/` → 🔄
+
+3. **Check manifest:**
+   ```bash
+   cat dist/manifest.json
+   # Verify "default_popup" path đúng
+   ```
+
+---
+
+### Lỗi: Theme/Language không đổi
+
+1. **Clear storage:**
+   ```javascript
+   chrome.storage.sync.clear()
+   chrome.storage.local.clear()
+   ```
+
+2. **Reload extension & page**
+
+3. **Check logs:**
+   ```javascript
+   window.extensionLogger.exportLogs().then(logs => {
+     console.log(JSON.parse(logs).filter(l => 
+       l.message.includes('theme') || l.message.includes('language')
+     ));
+   })
+   ```
+
+---
+
+## 📁 Debug Log Files
+
+Sau khi download logs, file JSON có thể mở bằng:
+- VS Code
+- Online JSON viewer: https://jsonformatter.org/
+- Browser console: `JSON.parse()`
+
+### Phân Tích Logs:
+
+```javascript
+// Load file vào console
+const logs = [...]; // paste nội dung file
+
+// Filter by source
+const contentLogs = logs.filter(l => l.source === 'content-script');
+
+// Filter by level
+const errors = logs.filter(l => l.level === 'error');
+
+// Filter by time range
+const recent = logs.filter(l => 
+  l.timestamp > Date.now() - 5 * 60 * 1000 // Last 5 minutes
+);
+
+// Count by level
+const counts = logs.reduce((acc, l) => {
+  acc[l.level] = (acc[l.level] || 0) + 1;
+  return acc;
+}, {});
+console.log(counts);
+```
+
+---
+
+## 💡 Tips Debug
+
+1. **Luôn bật DevTools** khi develop
+2. **Reload extension** sau mỗi code change
+3. **Clear cache** nếu CSS/assets không update
+4. **Check Network tab** để xem requests
+5. **Sử dụng `debugger;`** statement để breakpoint
+6. **Export logs** trước khi báo bug
+
+---
+
+## 🚀 Performance Debug
+
+```javascript
+// Đo thời gian chạy checks
+console.time('checks');
+// ... run checks ...
+console.timeEnd('checks');
+
+// Memory usage
+console.log(performance.memory);
+```
+
+---
+
+## 📞 Nếu Cần Hỗ Trợ
+
+Khi báo lỗi, hãy gửi kèm:
+1. ✅ Downloaded log file (JSON)
+2. ✅ Console screenshot
+3. ✅ Extension version
+4. ✅ Chrome version
+5. ✅ URL đang test (nếu có)
+6. ✅ Steps to reproduce
+
+---
+
+**Debug Mode:** Mặc định BẬT (có thể tắt bằng `setDebugMode(false)`)  
+**Log Retention:** 100 logs gần nhất  
+**Storage:** chrome.storage.local
+# 🚀 Installation Guide - Web Developer Checklist
+
+## ✨ Quick Install (No Build Required)
+
+### Method 1: Download Pre-built Version from GitHub (Recommended)
+
+1. **Download the extension**
+   - Go to: https://github.com/j2teamnnl/web-developer-checklist
+   - Click green **"Code"** button
+   - Select **"Download ZIP"**
+   - Extract the ZIP file
+
+2. **Install in Chrome**
+   - Open Chrome browser
+   - Go to `chrome://extensions/`
+   - Enable **"Developer mode"** (toggle in top-right)
+   - Click **"Load unpacked"**
+   - Select the `dist/` folder from extracted files
+   - Done! 🎉
+
+3. **Using the extension**
+   - Click the extension icon in toolbar
+   - Extension opens in a new tab
+   - Start analyzing websites!
+
+---
+
+## 📦 Method 2: Install from Chrome Web Store
+
+Coming soon! Extension is pending review.
+
+Once published, you can install directly from:
+- https://chrome.google.com/webstore/
+
+---
+
+## 🛠️ Method 3: Build from Source (For Developers)
+
+If you want to modify the code or build yourself:
+
+1. **Prerequisites**
+   - Node.js 18+ installed
+   - npm or yarn
+
+2. **Clone repository**
+```bash
+git clone https://github.com/j2teamnnl/web-developer-checklist.git
+cd web-developer-checklist
+```
+
+3. **Install dependencies**
+```bash
+npm install
+```
+
+4. **Build the extension**
+```bash
+npm run build
+```
+
+5. **Load in Chrome**
+   - Go to `chrome://extensions/`
+   - Enable "Developer mode"
+   - Click "Load unpacked"
+   - Select the `dist/` folder
+   - Done!
+
+---
+
+## 🔄 Update Extension
+
+### If installed from ZIP:
+1. Download latest ZIP from GitHub
+2. Extract to new folder
+3. Go to `chrome://extensions/`
+4. Find "Web Developer Checklist"
+5. Click **"Remove"**
+6. Load the new `dist/` folder
+
+### If installed from Chrome Web Store:
+- Updates are automatic! ✨
+
+---
+
+## 🌍 Language Support
+
+The extension supports:
+- 🇬🇧 **English** (default)
+- 🇻🇳 **Tiếng Việt**
+
+Switch languages using the language selector in the toolbar.
+
+---
+
+## ❓ Troubleshooting
+
+### Extension not loading?
+- Make sure you selected the `dist/` folder, not the root folder
+- Check that all files are present in `dist/`
+- Try disabling and re-enabling the extension
+
+### Extension not working on some websites?
+- Some websites block extensions (chrome://, chrome-extension://)
+- Try on regular websites (http:// or https://)
+
+### Language not switching?
+- Extension uses browser's default language on first install
+- Use the language switcher (🇻🇳 VI / 🇬🇧 EN) in the toolbar
+- Changes are instant, no reload needed
+
+### Checks not running?
+- Refresh the page you want to analyze
+- Click the extension icon again
+- Check browser console for errors (F12)
+
+---
+
+## 🐛 Report Issues
+
+Found a bug or have a suggestion?
+- GitHub Issues: https://github.com/j2teamnnl/web-developer-checklist/issues
+- Messenger: https://www.messenger.com/t/j2teamnnl/
+
+---
+
+## ⭐ Support the Project
+
+If you find this extension useful:
+- ⭐ Star the repo on GitHub
+- 📢 Share with other developers
+- 💬 Leave a review on Chrome Web Store
+- 🐛 Report bugs or suggest features
+
+---
+
+## 📝 License
+
+MIT License - Free to use and modify
+
+---
+
+Made with ❤️ by [J2TeamNNL](https://github.com/j2teamnnl)
+# 🚀 Web Developer Checklist v3.2.3 - Publish Checklist
+
+## ✅ Pre-Publish Verification
+
+### 1. Code Quality
+- [x] ✅ Build successful (no TypeScript errors)
+- [x] ✅ All hardcoded strings converted to i18n
+- [x] ✅ Version bumped to 3.2.3 in both `manifest.json` and `package.json`
+- [x] ✅ All imports working correctly
+- [x] ✅ No console errors in production build
+
+### 2. i18n Coverage
+- [x] ✅ English (en) - Complete
+- [x] ✅ Vietnamese (vi) - Complete
+- [x] ✅ All UI elements translated
+- [x] ✅ All check messages translated
+- [x] ✅ All check descriptions translated (25+ descriptions)
+- [x] ✅ Toast notifications translated
+- [x] ✅ Button labels translated
+- [x] ✅ Error messages translated
+
+### 3. Functionality Testing
+
+#### Core Features
+- [ ] Extension icon opens full-page app in new tab
+- [ ] Language switcher (VI/EN) works instantly without reload
+- [ ] Theme switcher (Light/Dark/Auto) persists across sessions
+- [ ] Filter dropdown (All/Incomplete Only) works correctly
+- [ ] Export report generates correct list
+- [ ] Copy to clipboard works
+- [ ] Report Bug button opens Messenger link
+
+#### Checks Testing (36 checks)
+Test on multiple websites to verify:
+- [ ] SEO checks (9): Structured Data, Meta Description, Canonical, etc.
+- [ ] Mobile checks (4): Viewport, Media Queries, Touch Targets, Text Size
+- [ ] Usability checks (2): Favicon, Friendly URLs
+- [ ] Accessibility checks (5): Alt Text, Landmarks, ARIA, Labels, Contrast
+- [ ] Social checks (2): OpenGraph, iOS Integration
+- [ ] Performance checks (4): DOM Size, Images, Fonts, Resource Hints
+- [ ] Security checks (3): HTTPS, CSP, Mixed Content
+- [ ] Analytics checks (3): Google Analytics, GTM, Facebook Pixel
+- [ ] Quality checks (2): Console Errors, Broken Links
+- [ ] Privacy checks (2): Cookie Consent, Privacy Policy
+
+#### Language Switching
+- [ ] Switch EN → VI: All text changes instantly
+- [ ] Switch VI → EN: All text changes instantly
+- [ ] Check names translated
+- [ ] Check messages translated
+- [ ] Check descriptions translated
+- [ ] Toast messages translated
+- [ ] UI buttons translated
+
+### 4. Build Verification
+```bash
+npm run build
+# ✅ Output: 180.09 KB │ gzip: 57.99 KB
+# ✅ No errors
+```
+
+### 5. Documentation Links
+All updated to latest 2024/2025 resources:
+- [x] ✅ `favicon.io` (replaced xiconeditor.com)
+- [x] ✅ W3C WAI ARIA (replaced old NCSU)
+- [x] ✅ W3C Tutorials (replaced PSU)
+- [x] ✅ MDN Docs (replaced cssmediaqueries.com)
+- [x] ✅ Google Search Central (replaced techterms)
+- [x] ✅ Apple HIG (updated iOS docs)
+
+### 6. Manifest V3 Compliance
+- [x] ✅ Manifest version 3
+- [x] ✅ Service worker (not background page)
+- [x] ✅ Permissions: activeTab, scripting, storage
+- [x] ✅ Host permissions configured
+- [x] ✅ Content scripts configured
+- [x] ✅ Icons (16, 32, 48, 128) included
+
+### 7. Chrome Web Store Assets
+
+#### Required
+- [ ] Extension icon 128x128 (PNG)
+- [ ] Small promo tile 440x280 (PNG/JPEG)
+- [ ] Large promo tile 920x680 (PNG/JPEG) - Optional but recommended
+- [ ] Marquee promo tile 1400x560 (PNG/JPEG) - Optional
+- [ ] Screenshots (1-5 images, 1280x800 or 640x400)
+
+#### Screenshots to Include
+1. Main interface with checks in progress (both EN & VI)
+2. Expanded check details showing descriptions
+3. Export panel with report
+4. Dark mode showcase
+5. Mobile responsive checks
+
+#### Store Listing
+- [ ] **Title**: Web Developer Checklist (max 45 chars)
+- [ ] **Short description**: Analyze websites for best practices - SEO, Accessibility, Performance & more (max 132 chars)
+- [ ] **Detailed description**: 
+  ```
+  🔍 Web Developer Checklist - Your Complete Website Quality Analyzer
+  
+  Instantly analyze any website for 36 essential web development best practices across 10 categories:
+  
+  ✨ Key Features:
+  • 🌍 Bilingual Support (English & Vietnamese)
+  • 🎨 Dark Mode & Light Mode
+  • 📊 Export Reports to Clipboard
+  • 🔄 Real-time Analysis
+  • ♿ WCAG Accessibility Checks
+  • 🔒 Security & Privacy Audits
+  
+  📋 What We Check:
+  • SEO (9 checks): Meta tags, Schema.org, XML Sitemap, Twitter Cards
+  • Mobile (4 checks): Responsive design, Touch targets, Viewport
+  • Accessibility (5 checks): ARIA, Alt text, Color contrast, Form labels
+  • Performance (4 checks): DOM size, Image optimization, Fonts
+  • Security (3 checks): HTTPS, CSP, Mixed content
+  • Social Media (2 checks): OpenGraph, iOS integration
+  • Analytics (3 checks): GA, GTM, Facebook Pixel
+  • Code Quality (2 checks): Console errors, Broken links
+  • Privacy (2 checks): Cookie consent, Privacy policy
+  • Usability (2 checks): Favicon, Friendly URLs
+  
+  🎯 Perfect For:
+  • Web developers & designers
+  • SEO specialists
+  • QA testers
+  • Digital agencies
+  • Website owners
+  
+  🚀 Modern Tech Stack:
+  • Manifest V3 compliant
+  • Built with React + TypeScript
+  • Lightning fast analysis
+  • Privacy-first (no data collection)
+  
+  💡 Open Source:
+  GitHub: github.com/j2teamnnl/web-developer-checklist
+  
+  Inspired by Toptal's Web Developer Checklist, rebuilt with modern web standards.
+  ```
+- [ ] **Category**: Developer Tools
+- [ ] **Language**: English (primary), Vietnamese (secondary)
+- [ ] **Privacy policy**: Required if collecting data (we don't, so can skip or link to repo)
+
+### 8. Testing Environments
+
+Test on:
+- [ ] Chrome (latest) - Windows
+- [ ] Chrome (latest) - Mac
+- [ ] Chrome (latest) - Linux
+- [ ] Edge (Chromium-based)
+
+Test websites:
+- [ ] https://example.com (basic)
+- [ ] https://github.com (complex SPA)
+- [ ] https://stackoverflow.com (heavy content)
+- [ ] Your own website
+- [ ] HTTP site (to test HTTPS warning)
+
+### 9. Known Limitations (Document These)
+- Extension analyzes client-side only (no server-side checks)
+- Some checks require page reload for accuracy
+- CORS may prevent checking external stylesheets
+- Results are snapshot at time of analysis
+
+### 10. Release Notes
+
+**Version 3.2.3 - Language & UX Improvements**
+
+🌍 **Full Internationalization**
+- Complete bilingual support (English & Vietnamese)
+- Instant language switching without reload
+- All 36 checks fully translated
+- Descriptions, messages, and UI elements localized
+
+🎨 **Enhanced Dark Mode**
+- Improved footer contrast and readability
+- Better color schemes for all UI elements
+
+🔗 **Updated Documentation**
+- Replaced outdated resource links (6 updates)
+- All links now point to 2024/2025 documentation
+- Modern tools and references
+
+🐛 **Bug Fixes**
+- Fixed language switching requiring page reload
+- Fixed hardcoded English strings in UI
+- Improved content script injection reliability
+
+⚡ **Technical**
+- Manifest V3 compliant
+- TypeScript strict mode
+- React 18 + Vite build
+- 180KB total size (58KB gzipped)
+
+---
+
+## 📦 Publishing Steps
+
+### Chrome Web Store
+
+1. **Build Production Package**
+```bash
+npm run build
+cd dist
+zip -r web-developer-checklist-v3.2.3.zip .
+```
+
+2. **Upload to Chrome Web Store**
+   - Go to: https://chrome.google.com/webstore/devconsole
+   - Click "New Item"
+   - Upload `web-developer-checklist-v3.2.3.zip`
+   - Fill in all store listing information
+   - Upload screenshots and promotional images
+   - Submit for review
+
+3. **Review Timeline**
+   - Initial review: 1-3 business days
+   - Updates: Usually faster (few hours to 1 day)
+
+4. **Post-Publication**
+   - Monitor reviews and ratings
+   - Respond to user feedback
+   - Track installation metrics
+   - Prepare for next update
+
+### GitHub Release
+
+1. **Create Release Tag**
+```bash
+git tag -a v3.2.3 -m "Release v3.2.3 - Full i18n support"
+git push origin v3.2.3
+```
+
+2. **Create GitHub Release**
+   - Go to: https://github.com/j2teamnnl/web-developer-checklist/releases
+   - Click "Draft a new release"
+   - Select tag v3.2.3
+   - Copy release notes from above
+   - Attach `web-developer-checklist-v3.2.3.zip`
+   - Publish release
+
+---
+
+## ✅ Final Checklist Before Submit
+
+- [ ] All tests passed
+- [ ] Build successful
+- [ ] Version numbers updated everywhere
+- [ ] README.md updated with new version info
+- [ ] CHANGELOG.md updated
+- [ ] Screenshots taken and prepared
+- [ ] Store listing text proofread
+- [ ] Privacy policy reviewed (if needed)
+- [ ] Tested on multiple websites
+- [ ] Tested language switching thoroughly
+- [ ] No console errors in production
+- [ ] Extension size acceptable (<200KB)
+- [ ] All links working (especially Report Bug)
+- [ ] GitHub repo up to date
+- [ ] Clean git history (no sensitive data)
+
+---
+
+## 🎉 You're Ready to Publish!
+
+Good luck with your Chrome Web Store submission! 🚀
+
+Made with ❤️ by J2TeamNNL
+# ⚡ Quick Publish Guide
+
+## Step 1: Commit All Changes ✅
+
+```bash
+# Add all files including dist/
+git add .
+
+# Commit with message
+git commit -m "Release v3.2.3 - Full i18n + Pre-built dist"
+```
+
+## Step 2: Push to GitHub 🚀
+
+```bash
+git push origin main
+```
+
+## Step 3: Test Installation 🧪
+
+1. Go to your GitHub repo
+2. Click **"Code"** → **"Download ZIP"**
+3. Extract the ZIP
+4. Open Chrome → `chrome://extensions/`
+5. Enable **"Developer mode"**
+6. Click **"Load unpacked"**
+7. Select the `dist/` folder
+8. Test the extension! ✨
+
+## That's It! 🎉
+
+Now anyone can:
+- Download your repo ZIP
+- Extract it
+- Load `dist/` folder in Chrome
+- Use the extension immediately!
+
+**No build tools needed!** 🔥
+
+---
+
+## What You Just Did
+
+✅ Committed pre-built `dist/` folder
+✅ Users can install without Node.js/npm
+✅ Zero compilation required
+✅ Professional distribution method
+
+---
+
+## Tell Your Users
+
+Add this to your repo description:
+
+```
+🚀 Quick Install: Download ZIP → Extract → Load dist/ in chrome://extensions/
+No build required!
+```
+
+Share the install link:
+```
+https://github.com/j2teamnnl/web-developer-checklist/archive/refs/heads/main.zip
+```
+
+---
+
+## Next Steps (Optional)
+
+### Create GitHub Release
+1. Go to: https://github.com/j2teamnnl/web-developer-checklist/releases/new
+2. Tag: `v3.2.3`
+3. Title: `v3.2.3 - Full Internationalization`
+4. Copy description from CHANGELOG.md
+5. Publish!
+
+### Submit to Chrome Web Store
+- See [PUBLISH_CHECKLIST.md](PUBLISH_CHECKLIST.md) for detailed steps
+- Current build size: 180KB (58KB gzipped) ✅
+
+---
+
+Made with ❤️ by J2TeamNNL
+# 🚀 Release Process - Pre-built Distribution
+
+## Why Commit dist/?
+
+Committing the `dist/` folder allows users to:
+- ✅ Download ZIP from GitHub and install directly
+- ✅ No need for Node.js, npm, or build tools
+- ✅ No compilation required
+- ✅ Just extract and load in Chrome!
+
+## Release Workflow
+
+### 1. Make Your Changes
+
+Edit source files in `src/`:
+```bash
+# Make changes to code
+# Test locally with npm run dev
+```
+
+### 2. Build for Production
+
+```bash
+npm run build
+```
+
+This creates/updates the `dist/` folder with compiled files.
+
+### 3. Test the Build
+
+```bash
+# Load dist/ in chrome://extensions/
+# Test all features work correctly
+```
+
+### 4. Commit dist/ Folder
+
+```bash
+# Add dist folder to git
+git add dist/
+
+# Commit with version number
+git commit -m "chore: update dist for v3.2.3"
+
+# Or use the helper script
+./scripts/prepare-release.sh
+```
+
+### 5. Push to GitHub
+
+```bash
+git push origin main
+```
+
+Now anyone can:
+1. Go to: https://github.com/j2teamnnl/web-developer-checklist
+2. Click "Code" → "Download ZIP"
+3. Extract → Load `dist/` folder in Chrome
+4. Done! 🎉
+
+## Quick Release Script
+
+Use the included script:
+
+```bash
+./scripts/prepare-release.sh
+```
+
+This will:
+- Build the extension
+- Show you the commit command
+- Provide next steps
+
+## Creating GitHub Releases
+
+For major versions, create a GitHub Release:
+
+1. Go to: https://github.com/j2teamnnl/web-developer-checklist/releases
+2. Click "Create a new release"
+3. Tag: `v3.2.3`
+4. Title: `v3.2.3 - Full Internationalization`
+5. Description: Copy from CHANGELOG.md
+6. Attach `web-developer-checklist-v3.2.3.zip` (optional)
+7. Publish!
+
+## Gitignore Setup
+
+The `.gitignore` file is configured to **allow** the `dist/` folder:
+
+```gitignore
+# dist/ - COMMENTED OUT: We commit dist/ for easy installation
+```
+
+This is intentional for easy user installation.
+
+## File Size Considerations
+
+Current dist size: ~180KB (58KB gzipped)
+- Small enough for GitHub
+- Fast to download
+- No bloat concerns
+
+## User Installation Steps
+
+Once you push `dist/`, users can:
+
+### Method 1: Direct Download
+```
+1. Download: github.com/j2teamnnl/web-developer-checklist/archive/refs/heads/main.zip
+2. Extract ZIP
+3. Chrome → chrome://extensions/
+4. Enable "Developer mode"
+5. "Load unpacked" → Select dist/ folder
+6. Done!
+```
+
+### Method 2: Git Clone
+```bash
+git clone https://github.com/j2teamnnl/web-developer-checklist.git
+cd web-developer-checklist
+# Load dist/ in chrome://extensions/
+# No build needed!
+```
+
+## Benefits
+
+✅ **Zero Setup** - No Node.js required
+✅ **Instant Install** - Download and use
+✅ **Always Updated** - dist/ matches latest code
+✅ **Less Support** - No build issues from users
+✅ **Professional** - Like commercial extensions
+
+## Comparison
+
+| Method | Setup Time | User Requirements | Ease |
+|--------|-----------|-------------------|------|
+| **Pre-built (dist/)** | 2 minutes | Just Chrome | ⭐⭐⭐⭐⭐ |
+| Build from source | 10+ minutes | Node.js, npm, build tools | ⭐⭐ |
+| Chrome Web Store | 1 minute | Just Chrome | ⭐⭐⭐⭐⭐ |
+
+Pre-built `dist/` gives Chrome Web Store experience before approval!
+
+---
+
+Made with ❤️ by J2TeamNNL
+# 🎉 Web Developer Checklist v3.0 - Release Notes
+
+**Release Date:** November 2, 2025  
+**Build:** Production Ready ✅  
+**Bundle Size:** 147KB (gzipped: 47KB)
+
+---
+
+## 🚀 What's New in v3.0
+
+### ✨ Major Features
+- **Manifest V3** - Migrated from V2 to V3 (modern Chrome Extension standard)
+- **TypeScript + React 18** - Complete rewrite with modern stack
+- **Vite Build System** - Fast HMR and optimized production builds
+- **27 Check Rules** - Comprehensive website analysis across 8 categories
+- **Progress Tracking** - Real-time progress bar with check names
+- **Debug System** - Logger with chrome.storage persistence
+
+### 🎨 UI/UX Improvements
+- **3 Theme Modes:** Light, Dark, Auto (system preference)
+- **Auto Language Detection:** Vietnamese (default), English, Auto
+- **Progress Bar:** Real-time updates (0% → 100%)
+- **Better Contrast:** Fixed "Learn more" link color for dark mode
+- **Responsive Design:** Optimized for popup size
+- **Smooth Animations:** Category expand/collapse
+
+### 🌍 Internationalization
+- **Vietnamese** - Mặc định (175+ keys translated)
+- **English** - Full support
+- **Auto Detection** - Browser language detection
+- **Easy to Extend** - Add new languages easily
+
+### 🔧 Technical Improvements
+- **Message-based Architecture** - Content scripts communicate via messages
+- **Path Aliases** - Clean imports with `@/` prefix
+- **Logger System** - Debug with exportable logs
+- **TypeScript Strict Mode** - Type safety throughout
+- **ESLint + Prettier** - Code quality tools
+
+---
+
+## 📊 27 Checks Breakdown
+
+### 🔍 SEO (6 checks)
+1. ✅ Structured Data for Google Search
+2. ✅ Meta Description
+3. ✅ Canonical URL
+4. ✅ Robots Meta Tag
+5. ✅ Page Title (length validation)
+6. ✅ Headings Hierarchy (H1-H6)
+
+### 📱 Mobile (4 checks)
+1. ✅ Viewport Meta Tag
+2. ✅ CSS Media Queries
+3. ✅ Touch Target Size (44px minimum)
+4. ✅ Text Readability (font size)
+
+### 👤 Usability (2 checks)
+1. ✅ Favicon
+2. ✅ Friendly URLs (no query params)
+
+### ♿ Accessibility (5 checks)
+1. ✅ Image Alt Attributes
+2. ✅ WAI-ARIA Landmarks
+3. ✅ ARIA Roles & Labels
+4. ✅ Form Labels
+5. ✅ Color Contrast
+
+### 📱 Social Media (2 checks)
+1. ✅ OpenGraph Protocol
+2. ✅ Apple iOS Integration
+
+### ⚡ Performance (4 checks)
+1. ✅ DOM Size (< 2000 elements)
+2. ✅ Image Optimization (lazy loading)
+3. ✅ Fonts Loading Strategy (font-display)
+4. ✅ Resource Hints (preload/prefetch)
+
+### 🔒 Security (1 check)
+1. ✅ HTTPS Usage
+
+### 📊 Analytics (3 checks) 🆕
+1. ✅ Google Analytics Detection (GA4)
+2. ✅ Google Tag Manager
+3. ✅ Facebook Pixel
+
+---
+
+## 🎯 Key Features
+
+### Progress Tracking
+```
+Analyzing website...
+[████████░░░░░░░░░░] 45%
+12/27 - Image Optimization
+```
+
+### Debug Logs
+```javascript
+// Console logs with emoji
+📊 Starting SEO checks...
+🐛 [1/27] Structured Data { progress: 4 }
+✅ Checks completed { elapsed: "1234ms" }
+
+// Export logs
+window.extensionLogger.downloadLogs()
+```
+
+### Theme Switching
+- Click 🌙/☀️/🔄 icon to cycle: Light → Dark → Auto
+- Auto mode follows system preference (`prefers-color-scheme`)
+
+### Keyboard Shortcut
+- **Windows/Linux:** `Ctrl+Shift+D`
+- **Mac:** `Command+Shift+D`
+
+---
+
+## 📦 Installation
+
+### For Testing (Developer Mode)
+1. Go to `chrome://extensions/`
+2. Enable **Developer mode**
+3. Click **Load unpacked**
+4. Select the `dist/` folder
+5. Done! ✅
+
+### For Production (Chrome Web Store)
+- Coming soon in Phase 5
+
+---
+
+## 🔧 Technical Stack
+
+```json
+{
+  "Framework": "React 18.2.0",
+  "Language": "TypeScript 5.x",
+  "Build": "Vite 5.4.21",
+  "Extension": "@crxjs/vite-plugin",
+  "Manifest": "V3",
+  "Total Bundle": "147KB (gzipped: 47KB)",
+  "Content Script": "23KB",
+  "Background": "0.6KB",
+  "Logger": "2KB"
+}
+```
+
+---
+
+## 📁 Project Structure
+
+```
+src/
+├── manifest.json              # Extension config (V3)
+├── background/index.ts        # Service worker
+├── content/index.ts           # Content script (27 checks)
+├── popup/
+│   ├── App.tsx               # Main React component
+│   ├── components/           # 5 React components
+│   ├── hooks/                # 3 custom hooks
+│   └── styles/               # CSS with themes
+└── shared/
+    ├── types/                # TypeScript types
+    ├── constants/            # Categories config
+    ├── rules/                # 27 check functions
+    └── utils/                # Logger system
+
+public/
+├── _locales/                 # i18n (en, vi)
+└── icons/                    # Extension icons
+
+dist/                         # Production build
+```
+
+---
+
+## 🐛 Debug Guide
+
+### View Console Logs
+- **Popup:** Right-click popup → Inspect → Console
+- **Background:** chrome://extensions/ → "service worker"
+- **Content Script:** F12 on website → Console → Filter `[content-script]`
+
+### Export Debug Logs
+```javascript
+// In any extension console
+window.extensionLogger.exportLogs().then(console.log)
+window.extensionLogger.downloadLogs()  // Download JSON
+window.extensionLogger.clearLogs()     // Clear all
+```
+
+### Common Issues
+- **Reload extension:** chrome://extensions/ → 🔄
+- **Content script not running:** Check console for errors
+- **No progress bar:** Check message passing
+
+---
+
+## 📈 Performance
+
+| Metric | Value |
+|--------|-------|
+| Bundle Size | 147KB |
+| Gzipped | 47KB |
+| Build Time | ~300ms |
+| Checks Runtime | ~1-2s |
+| Memory Usage | ~20MB |
+| Categories | 8 |
+| Total Checks | 27 |
+
+---
+
+## 🔮 Future Plans (v3.1+)
+
+### Phase 3: Security & Performance
+- [ ] Content Security Policy check
+- [ ] Core Web Vitals (LCP, FID, CLS, INP)
+- [ ] WebP/AVIF images detection
+- [ ] HTTP/2 protocol check
+- [ ] Mixed content detection
+
+### Phase 4: Advanced SEO & Social
+- [ ] XML Sitemap validation
+- [ ] Twitter Cards
+- [ ] Hreflang tags
+- [ ] JSON-LD validation
+- [ ] Breadcrumbs schema
+
+### Phase 5: PWA & Modern Web
+- [ ] Web App Manifest
+- [ ] Service Worker detection
+- [ ] Add to Home Screen criteria
+- [ ] Offline support check
+
+### Phase 6: Code Quality
+- [ ] HTML5/CSS validation
+- [ ] Broken links checker
+- [ ] JavaScript error detection
+- [ ] Deprecated APIs check
+
+**Target:** 100+ checks by v4.0
+
+---
+
+## 🙏 Credits
+
+- **Original Extension:** [Toptal Web Developer Checklist](https://www.toptal.com/developers/webdevchecklist)
+- **Manifest V3 Migration:** Complete rewrite
+- **Modern Stack:** TypeScript + React + Vite
+- **Version:** 3.0.0
+- **License:** MIT
+
+---
+
+## 📞 Support
+
+- **Debug Guide:** See `DEBUG_GUIDE.md`
+- **TODO List:** See `WEB_DEVELOPER_CHECKLIST_TODO.md`
+- **GitHub Issues:** Coming soon
+
+---
+
+**Built with ❤️ using modern web technologies**
+
+**Status:** ✅ Production Ready  
+**Last Updated:** November 2, 2025  
+**Bundle:** dist/ folder (load in Chrome)
+# 🚀 Web Developer Checklist v3.1 - Release Notes
+
+**Release Date:** November 2, 2025  
+**Build:** Production Ready ✅  
+**Bundle Size:** 147KB (gzipped: 47KB)  
+**Content Script:** 32KB (gzipped: 9.6KB)
+
+---
+
+## 🎉 What's New in v3.1
+
+### ✨ New Features: +9 Checks Added!
+
+**Total Checks:** 36 (was 27 in v3.0)  
+**New Categories:** 2 (Code Quality, Privacy)  
+**Total Categories:** 10
+
+---
+
+## 📊 New Checks Breakdown
+
+### 🔍 SEO - 3 New Checks
+1. ✅ **XML Sitemap** - Detect sitemap.xml links
+2. ✅ **Twitter Cards** - Twitter metadata validation
+3. ✅ **Hreflang Tags** - Multi-language SEO support
+
+### 🔒 Security - 2 New Checks  
+4. ✅ **Content Security Policy (CSP)** - XSS protection
+5. ✅ **Mixed Content** - HTTP resources on HTTPS pages
+
+### 🧩 Code Quality - 2 New Checks (NEW CATEGORY!)
+6. ✅ **JavaScript Errors** - Console error detection
+7. ✅ **Broken Links** - Detect suspicious/placeholder links
+
+### 🔐 Privacy - 2 New Checks (NEW CATEGORY!)
+8. ✅ **Cookie Consent** - GDPR compliance check
+9. ✅ **Privacy Policy** - Privacy policy link detection
+
+---
+
+## 📈 Complete Checklist (36 Checks)
+
+### 🔍 SEO (9 checks) - **+3 new**
+1. Structured Data
+2. Meta Description
+3. Canonical URL
+4. Robots Meta Tag
+5. Page Title
+6. Headings Hierarchy
+7. **XML Sitemap** 🆕
+8. **Twitter Cards** 🆕
+9. **Hreflang Tags** 🆕
+
+### 📱 Mobile (4 checks)
+1. Viewport Meta Tag
+2. CSS Media Queries
+3. Touch Target Size
+4. Text Readability
+
+### 👤 Usability (2 checks)
+1. Favicon
+2. Friendly URLs
+
+### ♿ Accessibility (5 checks)
+1. Image Alt Attributes
+2. WAI-ARIA Landmarks
+3. ARIA Roles & Labels
+4. Form Labels
+5. Color Contrast
+
+### 📱 Social Media (2 checks)
+1. OpenGraph Protocol
+2. Apple iOS Integration
+
+### ⚡ Performance (4 checks)
+1. DOM Size
+2. Image Optimization
+3. Fonts Loading Strategy
+4. Resource Hints
+
+### 🔒 Security (3 checks) - **+2 new**
+1. HTTPS Usage
+2. **Content Security Policy** 🆕
+3. **Mixed Content Detection** 🆕
+
+### 📊 Analytics (3 checks)
+1. Google Analytics (GA4)
+2. Google Tag Manager
+3. Facebook Pixel
+
+### 🧩 Code Quality (2 checks) - **NEW CATEGORY** 🆕
+1. **JavaScript Errors** 🆕
+2. **Broken Links** 🆕
+
+### 🔐 Privacy (2 checks) - **NEW CATEGORY** 🆕
+1. **Cookie Consent (GDPR)** 🆕
+2. **Privacy Policy** 🆕
+
+---
+
+## 🎨 UI/UX Improvements
+
+- ✅ **Updated Progress Bar** - Now shows X/36 instead of X/27
+- ✅ **2 New Category Icons** - 🧩 (Quality), 🔐 (Privacy)
+- ✅ **Better Link Contrast** - Learn more links more visible in dark mode
+- ✅ **Improved Logging** - More detailed category-by-category logs
+
+---
+
+## 🌍 Internationalization
+
+- ✅ **English** - 11 new translation keys added
+- ✅ **Vietnamese** - 11 new translation keys added
+- ✅ **Total i18n keys:** ~250 keys (was ~175)
+
+---
+
+## 🔧 Technical Improvements
+
+### New Rule Files
+```
+src/shared/rules/
+├── seo/
+│   ├── xmlSitemap.ts        🆕
+│   ├── twitterCards.ts      🆕
+│   └── hreflang.ts          🆕
+├── security/
+│   ├── csp.ts               🆕
+│   └── mixedContent.ts      🆕
+├── quality/                 🆕 NEW FOLDER
+│   ├── consoleErrors.ts     🆕
+│   └── brokenLinks.ts       🆕
+└── privacy/                 🆕 NEW FOLDER
+    ├── cookieConsent.ts     🆕
+    └── privacyPolicy.ts     🆕
+```
+
+### Updated Files
+- ✅ `src/content/index.ts` - +9 check calls
+- ✅ `src/shared/constants/categories.ts` - +2 categories
+- ✅ `public/_locales/en/messages.json` - +11 keys
+- ✅ `public/_locales/vi/messages.json` - +11 keys
+
+---
+
+## 📦 Build Stats
+
+| Metric | v3.0 | v3.1 | Change |
+|--------|------|------|--------|
+| Total Checks | 27 | 36 | +9 (+33%) |
+| Categories | 8 | 10 | +2 |
+| Content Script | 23KB | 32KB | +9KB |
+| Total Bundle | 147KB | 147KB | Same |
+| i18n Keys | ~175 | ~250 | +75 |
+| Build Time | ~300ms | ~300ms | Same |
+
+---
+
+## 🎯 Priority Checks Added
+
+All new checks are **HIGH** or **MEDIUM** priority according to 2025 web best practices:
+
+- **HIGH Priority:** CSP, Mixed Content, XML Sitemap, Twitter Cards
+- **MEDIUM Priority:** Broken Links, Console Errors, Cookie Consent, Privacy Policy
+
+---
+
+## 🚀 How to Update
+
+### From v3.0 to v3.1
+1. Pull latest code
+2. Run `npm run build`
+3. Reload extension in Chrome (`chrome://extensions/` → 🔄)
+4. Done! Extension will now show 36 checks instead of 27
+
+### First Time Installation
+1. Go to `chrome://extensions/`
+2. Enable Developer Mode
+3. Click "Load unpacked"
+4. Select `dist/` folder
+5. Press `Ctrl+Shift+D` to use!
+
+---
+
+## 🐛 Bug Fixes
+
+- ✅ Fixed unused variables in consoleErrors.ts
+- ✅ Fixed JSON syntax in vi/messages.json
+- ✅ Improved Learn more link contrast in dark mode
+
+---
+
+## 📊 Comparison with Legacy Extension
+
+**Original Extension (v2.0.3):**
+- ~100+ checks (many manual)
+- Manifest V2
+- No real-time progress
+- No dark mode
+
+**This Extension (v3.1):**
+- ✅ 36 automated checks
+- ✅ Manifest V3
+- ✅ Real-time progress tracking
+- ✅ 3 theme modes (Light/Dark/Auto)
+- ✅ 2 languages + Auto detection
+- ✅ Debug logger system
+- ✅ Modern React + TypeScript
+
+---
+
+## 🔮 What's Next (v3.2+)
+
+From `WEB_DEVELOPER_CHECKLIST_TODO.md`, still ~60+ checks to add:
+
+### High Priority (Next Sprint)
+- [ ] **Core Web Vitals** - LCP, FID, CLS, INP, TTFB
+- [ ] **WebP/AVIF Images** - Modern image format detection
+- [ ] **Compression** - gzip/brotli encoding
+- [ ] **HSTS** - HTTP Strict Transport Security
+- [ ] **X-Frame-Options** - Clickjacking protection
+
+### Medium Priority
+- [ ] **PWA Manifest** - Progressive Web App support
+- [ ] **Service Worker** - Offline capability
+- [ ] **HTML5/CSS Validation** - W3C validators
+- [ ] **Keyboard Navigation** - A11y improvements
+- [ ] **Dark Mode Support** - prefers-color-scheme
+
+**Goal:** 60+ checks by v4.0
+
+---
+
+## 🙏 Credits
+
+- **v3.0 Foundation** - 27 checks, 8 categories
+- **v3.1 Additions** - 9 checks, 2 categories
+- **Modern Stack** - TypeScript + React 18 + Vite 5
+- **Manifest V3** - Latest Chrome Extension standard
+
+---
+
+## 📞 Support
+
+- **Debug Guide:** `DEBUG_GUIDE.md`
+- **TODO List:** `WEB_DEVELOPER_CHECKLIST_TODO.md`
+- **v3.0 Notes:** `RELEASE_NOTES_v3.0.md`
+
+---
+
+**Built with ❤️ using modern web technologies**
+
+**Status:** ✅ Production Ready  
+**Version:** 3.1.0  
+**Last Updated:** November 2, 2025  
+**Bundle:** dist/ folder (load in Chrome)
 # Web Developer Checklist - TODO Phát Triển Lại (Modern Version)
 
 ## 🎯 Mục Tiêu
@@ -157,28 +1594,44 @@ Phát triển lại tiện ích Chrome Extension **Web Developer Checklist** ph�
 ## 🎯 V3.2 - FULL-PAGE APP UX OVERHAUL (In Progress)
 
 ### Major Changes
-- [ ] **Bỏ Popup** - Chuyển sang Full-Page App
-- [ ] **Language Switcher** - Toggle VI/EN/Auto với notification
-- [ ] **Filter Button** - Show All / Incomplete Only
-- [ ] **Export to List** - Simple bullet list với Copy button
-- [ ] **Toast Notifications** - User feedback cho mọi actions
+- [x] **Bỏ Popup** - Chuyển sang Full-Page App ✅
+- [x] **Language Switcher** - Toggle VI/EN/Auto với notification ✅ (Fixed dynamic switching)
+- [x] **Filter Button** - Show All / Incomplete Only ✅
+- [x] **Export to List** - Simple bullet list với Copy button ✅
+- [x] **Toast Notifications** - User feedback cho mọi actions ✅
+
+### Recent Fixes (v3.2.3)
+- ✅ **i18n Dynamic Switching** - Tạo custom i18n system không phụ thuộc Chrome API
+- ✅ **Footer Dark Mode** - Cải thiện contrast và màu sắc trong dark mode
+- ✅ **Check Descriptions i18n** - Mô tả từng check giờ hỗ trợ đa ngôn ngữ (EN/VI)
+- ✅ **Check Messages i18n** - Messages hardcode giờ tự động dịch theo ngôn ngữ
+- ✅ **LanguageContext** - Global state management cho language switching
+- ✅ **Instant Language Switch** - Đổi ngôn ngữ không cần reload trang
+- ✅ **Updated Documentation Links** - Thay thế links cũ/hỏng bằng tài liệu mới nhất:
+  - `xiconeditor.com` → `favicon.io`
+  - `accessibility.oit.ncsu.edu` → `w3.org/WAI`
+  - `accessibility.psu.edu` → `w3.org/WAI/tutorials`
+  - `cssmediaqueries.com` → `MDN`
+  - `techterms.com` → `Google Search Central`
+  - `developer.apple.com/library/ios` → Modern HIG docs
 
 ### UI/UX Features
-- [ ] Click extension icon → Mở tab mới (không còn popup nhỏ)
-- [ ] Full-width layout (max-width: 1200px, centered)
-- [ ] Toolbar: Theme + Language + Filter + Export buttons
-- [ ] Giữ dropdown categories layout hiện tại
-- [ ] Toast notifications: top-right, auto-dismiss 3s
+- [x] Click extension icon → Mở tab mới (không còn popup nhỏ) ✅
+- [x] Full-width layout (max-width: 1200px, centered) ✅
+- [x] Toolbar: Theme + Language + Filter + Export buttons ✅
+- [x] Giữ dropdown categories layout hiện tại ✅
+- [x] Toast notifications: top-right, auto-dismiss 3s ✅
 
 ### New Components
-- [ ] LanguageSwitcher.tsx - Toggle ngôn ngữ
-- [ ] FilterButton.tsx - Toggle filter
-- [ ] ExportPanel.tsx - Export danh sách + Copy
-- [ ] Toast.tsx - Notification system
+- [x] LanguageSwitcher.tsx - Toggle ngôn ngữ ✅
+- [x] FilterDropdown.tsx - Toggle filter ✅
+- [x] ExportPanel.tsx - Export danh sách + Copy ✅
+- [x] Toast.tsx - Notification system ✅
 
 ### New Hooks
-- [ ] useFilter.ts - Filter logic (hide PASS checks)
-- [ ] useExport.ts - Export to bullet list + Copy
+- [x] useFilter.ts - Filter logic (hide PASS checks) ✅
+- [x] useExport.ts - Export to bullet list + Copy ✅
+- [x] useI18n.ts - Custom i18n with dynamic language switching ✅
 
 ### Export Format
 ```
@@ -187,14 +1640,14 @@ Phát triển lại tiện ích Chrome Extension **Web Developer Checklist** ph�
 - XML Sitemap (FAIL)
 ```
 
-### i18n Keys Cần Thêm
-- language_switcher, filter_all, filter_incomplete
-- export_button, copy_button
-- toast_copied, toast_language_changed, toast_filter_toggled
+### i18n Keys
+- [x] language_switcher, filter_all, filter_incomplete ✅
+- [x] export_button, copy_button ✅
+- [x] toast_copied, toast_language_changed, toast_filter_toggled ✅
 
 **Estimate:** 5-6 hours  
-**Status:** Planning → Implementation  
-**See:** V3.2_PLAN.md for detailed specs
+**Status:** ✅ **COMPLETED** (with dynamic language switching fix)  
+**Version:** v3.2.3 - Ready for Chrome Web Store! 🚀
   ├── content/
   ├── popup/
   ├── shared/

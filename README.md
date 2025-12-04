@@ -18,19 +18,34 @@ Chrome Extension to check websites for best practices - SEO, Performance, Access
 
 ## 📦 Installation
 
-### From Source
+### ⚡ Quick Install (No Build Required)
 
-1. Download or clone this repo
-2. Run build:
-   ```bash
-   npm install
-   npm run build
-   ```
+**Easiest way** - Just download and install:
+
+1. **Download**: [Download Latest Release](https://github.com/j2teamnnl/web-developer-checklist/archive/refs/heads/main.zip)
+2. **Extract** the ZIP file
 3. Open Chrome → `chrome://extensions/`
-4. Enable **Developer mode**
-5. Click **Load unpacked** → Select `dist/` folder
+4. Enable **Developer mode** (top-right toggle)
+5. Click **Load unpacked** → Select the `dist/` folder
+6. Done! 🎉
 
-### From Chrome Web Store
+> ℹ️ The `dist/` folder contains pre-built files, no compilation needed!
+
+📖 **Detailed guide & internal docs**: See [.todo/INTERNAL_DOCS.md](.todo/INTERNAL_DOCS.md)
+
+### 🛠️ Build from Source (For Developers)
+
+If you want to modify the code:
+
+```bash
+git clone https://github.com/j2teamnnl/web-developer-checklist.git
+cd web-developer-checklist
+npm install
+npm run build
+# Load dist/ folder in chrome://extensions/
+```
+
+### 🏪 From Chrome Web Store
 
 _Coming soon..._
 

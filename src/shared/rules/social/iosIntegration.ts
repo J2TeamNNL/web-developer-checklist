@@ -11,7 +11,7 @@ export async function checkIOSIntegration(): Promise<CheckResult> {
     message: hasAppleIntegration
       ? `${appleLinks.length} Apple iOS meta tags found`
       : 'No Apple iOS integration found',
-    link: 'http://developer.apple.com/library/ios/',
+    link: 'https://developer.apple.com/design/human-interface-guidelines/web-apps',
     description: 'iOS integration',
   };
 }

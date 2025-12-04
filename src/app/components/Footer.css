@@ -15,19 +15,42 @@
   color: var(--color-primary);
   text-decoration: none;
   font-weight: 600;
+  transition: all 0.2s ease;
 }
 
 .footer-link:hover {
   text-decoration: underline;
+  opacity: 0.8;
 }
 
 .footer-link-highlight {
-  color: var(--color-info);
   font-weight: 700;
   background: linear-gradient(90deg, var(--color-primary), var(--color-info));
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   background-clip: text;
+  position: relative;
+}
+
+/* Better contrast for dark mode */
+[data-theme='dark'] .footer-text {
+  color: var(--color-text-primary);
+}
+
+[data-theme='dark'] .footer-link {
+  color: #5fa3ff;
+}
+
+[data-theme='dark'] .footer-link-highlight {
+  background: linear-gradient(90deg, #5fa3ff, #4fc3f7);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+[data-theme='dark'] .footer-text-secondary {
+  color: var(--color-text-secondary);
+  opacity: 0.85;
 }
 
 .footer-credit {

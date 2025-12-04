@@ -1,17 +1,12 @@
-import { useState, useEffect } from 'react';
-import { useLanguage } from './useLanguage';
+import { useLanguageContext } from '../contexts/LanguageContext';
+import { getMessage } from '@/shared/i18n/messages';
+import type { Locale } from '@/shared/i18n/messages';
 
 export function useI18n() {
-  const { currentLanguage } = useLanguage();
-  const [, forceUpdate] = useState(0);
-
-  // Force re-render when language changes
-  useEffect(() => {
-    forceUpdate(prev => prev + 1);
-  }, [currentLanguage]);
+  const { currentLanguage } = useLanguageContext();
 
   const t = (key: string): string => {
-    return chrome.i18n.getMessage(key) || key;
+    return getMessage(key, currentLanguage as Locale);
   };
 
   return { t, currentLanguage };

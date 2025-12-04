@@ -13,7 +13,7 @@ export async function checkFormLabels(): Promise<CheckResult> {
   }
 
   let withoutLabel = 0;
-  let total = inputs.length;
+  const total = inputs.length;
 
   inputs.forEach((input) => {
     const id = input.id;

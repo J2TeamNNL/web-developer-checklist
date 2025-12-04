@@ -1,6 +1,6 @@
 {
   "name": "web-developer-checklist",
-  "version": "3.2.1",
+  "version": "3.2.3",
   "description": "Modern Chrome Extension to analyze websites for best practices violations",
   "type": "module",
   "scripts": {

@@ -6,6 +6,7 @@ import { ProgressBar } from './components/ProgressBar';
 import { Footer } from './components/Footer';
 import { useToast } from './hooks/useToast';
 import { useFilter } from './hooks/useFilter';
+import { useI18n } from './hooks/useI18n';
 import { Toast } from './components/Toast';
 import { LanguageSwitcher } from './components/LanguageSwitcher';
 import { FilterDropdown } from './components/FilterDropdown';
@@ -21,6 +22,7 @@ function App() {
   
   const { toasts, showToast, removeToast } = useToast();
   const { showIncompleteOnly, setShowIncompleteOnly, filteredResults } = useFilter(results);
+  const { t } = useI18n();
 
   useEffect(() => {
     console.log('🚀 [App] Extension loaded');
@@ -54,6 +56,22 @@ function App() {
       if (targetTab?.id) {
         const tabId = targetTab.id;
         
+        // Get content script filename from manifest
+        const getContentScriptFile = async (): Promise<string> => {
+          try {
+            const manifest = chrome.runtime.getManifest();
+            const resourceGroup = manifest.web_accessible_resources?.[0];
+            if (resourceGroup && typeof resourceGroup === 'object' && 'resources' in resourceGroup) {
+              const resources = resourceGroup.resources || [];
+              const contentScript = resources.find((r: string) => r.includes('index.ts-') && r.endsWith('.js'));
+              if (contentScript) return contentScript;
+            }
+            return 'assets/index.ts-wh3yCm_n.js'; // fallback
+          } catch {
+            return 'assets/index.ts-wh3yCm_n.js'; // fallback
+          }
+        };
+
         // Try to send message with automatic retry and injection
         const sendMessage = async () => {
           try {
@@ -65,22 +83,39 @@ function App() {
             console.log('⚠️ First attempt failed, injecting script...');
             
             try {
+              // Get content script filename from manifest
+              const contentScriptFile = await getContentScriptFile();
+              console.log('📦 Content script file:', contentScriptFile);
+              
               // Inject content script
               await chrome.scripting.executeScript({
                 target: { tabId },
-                files: ['assets/index.ts-BjPnvXbb.js'],
+                files: [contentScriptFile],
               });
-              console.log('💉 Script injected, waiting 2 seconds...');
+              console.log('💉 Script injected, waiting for initialization...');
               
-              // Wait longer for script to initialize
-              await new Promise(resolve => setTimeout(resolve, 2000));
+              // Wait and retry multiple times with increasing delays
+              const retries = 3;
+              let success = false;
               
-              // Retry sending message
-              console.log('🔔 Retrying message...');
-              await chrome.tabs.sendMessage(tabId, { type: 'RUN_CHECKS' });
-              console.log('✅ Message sent after injection!');
+              for (let i = 0; i < retries && !success; i++) {
+                await new Promise(resolve => setTimeout(resolve, 1000 * (i + 1)));
+                
+                try {
+                  console.log(`🔔 Retry ${i + 1}/${retries}...`);
+                  await chrome.tabs.sendMessage(tabId, { type: 'RUN_CHECKS' });
+                  console.log('✅ Message sent after injection!');
+                  success = true;
+                } catch (retryError) {
+                  if (i === retries - 1) {
+                    throw retryError;
+                  }
+                  console.log(`⏳ Retry ${i + 1} failed, waiting longer...`);
+                }
+              }
             } catch (secondError) {
               console.error('❌ Failed after injection:', secondError);
+              alert('Could not analyze this page. Please refresh the page and try again.');
               setLoading(false);
             }
           }
@@ -104,7 +139,7 @@ function App() {
         <Header />
         <div className="loading">
           <div className="spinner"></div>
-          <p>Analyzing website...</p>
+          <p>{t('analyzing_website')}</p>
           <div className="progress-container">
             <div className="progress-bar-wrapper">
               <div 
@@ -126,7 +161,7 @@ function App() {
       <div className="app">
         <Header />
         <div className="error">
-          <p>Failed to analyze website</p>
+          <p>{t('failed_to_analyze')}</p>
         </div>
       </div>
     );
@@ -149,7 +184,7 @@ function App() {
       <div className="toolbar">
         <LanguageSwitcher onLanguageChange={(lang) => {
           console.log('🌍 [User] Changed language to:', lang);
-          showToast(`Language: ${lang}`, 'info');
+          showToast(t('toast_language_changed'), 'info');
         }} />
         
         <FilterDropdown 
@@ -157,7 +192,7 @@ function App() {
           onToggle={(incomplete) => {
             console.log('🔍 [User] Filter toggled:', incomplete ? 'incomplete only' : 'all checks');
             setShowIncompleteOnly(incomplete);
-            showToast(incomplete ? 'Showing incomplete only' : 'Showing all checks', 'info');
+            showToast(incomplete ? t('showing_incomplete_only') : t('showing_all_checks'), 'info');
           }}
         />
         
@@ -167,9 +202,9 @@ function App() {
             console.log('📋 [User] Export button clicked');
             setShowExportPanel(true);
           }}
-          title="Export report to list"
+          title={t('export_report_button')}
         >
-          📊 Export Report
+          📊 {t('export_report_button')}
         </button>
         
         <ReportBugButton />
@@ -188,7 +223,7 @@ function App() {
         <ExportPanel 
           results={results} 
           onCopy={() => {
-            showToast('Copied to clipboard!', 'success');
+            showToast(t('toast_copied'), 'success');
             setShowExportPanel(false);
           }}
           onClose={() => setShowExportPanel(false)}
