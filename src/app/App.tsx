@@ -19,14 +19,15 @@ function App() {
   const [loading, setLoading] = useState(true);
   const [progress, setProgress] = useState({ current: 0, total: 36, checkName: '' });
   const [showExportPanel, setShowExportPanel] = useState(false);
-  
+  const [error, setError] = useState<string | null>(null);
+
   const { toasts, showToast, removeToast } = useToast();
   const { showIncompleteOnly, setShowIncompleteOnly, filteredResults } = useFilter(results);
   const { t } = useI18n();
 
   useEffect(() => {
     console.log('🚀 [App] Extension loaded');
-    
+
     // Listen for results from content script
     chrome.runtime.onMessage.addListener((message) => {
       console.log('📨 [App] Message received:', message.type);
@@ -39,31 +40,36 @@ function App() {
     });
 
     console.log('🔍 [App] Finding target tab...');
-    
+
     // Get all tabs and find a valid one to analyze
     chrome.tabs.query({}, (tabs) => {
       console.log(`📑 [App] Found ${tabs.length} total tabs`);
       // Find the most recent non-extension, non-chrome tab
-      const validTabs = tabs.filter(tab => 
-        tab.url && 
-        !tab.url.startsWith('chrome://') && 
-        !tab.url.startsWith('chrome-extension://')
+      const validTabs = tabs.filter(
+        (tab) =>
+          tab.url && !tab.url.startsWith('chrome://') && !tab.url.startsWith('chrome-extension://')
       );
-      
+
       // Get the first valid tab
       const targetTab = validTabs[0];
-      
+
       if (targetTab?.id) {
         const tabId = targetTab.id;
-        
+
         // Get content script filename from manifest
         const getContentScriptFile = async (): Promise<string> => {
           try {
             const manifest = chrome.runtime.getManifest();
             const resourceGroup = manifest.web_accessible_resources?.[0];
-            if (resourceGroup && typeof resourceGroup === 'object' && 'resources' in resourceGroup) {
+            if (
+              resourceGroup &&
+              typeof resourceGroup === 'object' &&
+              'resources' in resourceGroup
+            ) {
               const resources = resourceGroup.resources || [];
-              const contentScript = resources.find((r: string) => r.includes('index.ts-') && r.endsWith('.js'));
+              const contentScript = resources.find(
+                (r: string) => r.includes('index.ts-') && r.endsWith('.js')
+              );
               if (contentScript) return contentScript;
             }
             return 'assets/index.ts-wh3yCm_n.js'; // fallback
@@ -81,26 +87,26 @@ function App() {
             console.log('✅ Message sent successfully!');
           } catch (firstError) {
             console.log('⚠️ First attempt failed, injecting script...');
-            
+
             try {
               // Get content script filename from manifest
               const contentScriptFile = await getContentScriptFile();
               console.log('📦 Content script file:', contentScriptFile);
-              
+
               // Inject content script
               await chrome.scripting.executeScript({
                 target: { tabId },
                 files: [contentScriptFile],
               });
               console.log('💉 Script injected, waiting for initialization...');
-              
+
               // Wait and retry multiple times with increasing delays
               const retries = 3;
               let success = false;
-              
+
               for (let i = 0; i < retries && !success; i++) {
-                await new Promise(resolve => setTimeout(resolve, 1000 * (i + 1)));
-                
+                await new Promise((resolve) => setTimeout(resolve, 1000 * (i + 1)));
+
                 try {
                   console.log(`🔔 Retry ${i + 1}/${retries}...`);
                   await chrome.tabs.sendMessage(tabId, { type: 'RUN_CHECKS' });
@@ -115,24 +121,40 @@ function App() {
               }
             } catch (secondError) {
               console.error('❌ Failed after injection:', secondError);
-              alert('Could not analyze this page. Please refresh the page and try again.');
+
+              // Detect error type
+              const errorMessage = String(secondError);
+              let errorKey = 'error_injection_failed';
+
+              if (
+                errorMessage.includes('Content Security Policy') ||
+                errorMessage.includes('CSP')
+              ) {
+                errorKey = 'error_csp_blocked';
+              } else if (
+                errorMessage.includes('Cannot access') ||
+                errorMessage.includes('chrome://')
+              ) {
+                errorKey = 'error_chrome_page';
+              }
+
+              setError(errorKey);
               setLoading(false);
             }
           }
         };
-        
+
         sendMessage();
       } else {
-        console.log('No website tab found');
+        setError('error_no_valid_tab');
         setLoading(false);
       }
     });
   }, []);
 
   if (loading) {
-    const progressPercent = progress.total > 0 
-      ? Math.round((progress.current / progress.total) * 100) 
-      : 0;
+    const progressPercent =
+      progress.total > 0 ? Math.round((progress.current / progress.total) * 100) : 0;
 
     return (
       <div className="app">
@@ -142,10 +164,7 @@ function App() {
           <p>{t('analyzing_website')}</p>
           <div className="progress-container">
             <div className="progress-bar-wrapper">
-              <div 
-                className="progress-bar-fill" 
-                style={{ width: `${progressPercent}%` }}
-              ></div>
+              <div className="progress-bar-fill" style={{ width: `${progressPercent}%` }}></div>
             </div>
             <p className="progress-text">
               {progress.current}/{progress.total} - {progress.checkName || 'Preparing...'}
@@ -161,7 +180,7 @@ function App() {
       <div className="app">
         <Header />
         <div className="error">
-          <p>{t('failed_to_analyze')}</p>
+          <p>{t(error || 'failed_to_analyze')}</p>
         </div>
       </div>
     );
@@ -179,15 +198,17 @@ function App() {
   return (
     <div className="app">
       <Header />
-      
+
       {/* Toolbar */}
       <div className="toolbar">
-        <LanguageSwitcher onLanguageChange={(lang) => {
-          console.log('🌍 [User] Changed language to:', lang);
-          showToast(t('toast_language_changed'), 'info');
-        }} />
-        
-        <FilterDropdown 
+        <LanguageSwitcher
+          onLanguageChange={(lang) => {
+            console.log('🌍 [User] Changed language to:', lang);
+            showToast(t('toast_language_changed'), 'info');
+          }}
+        />
+
+        <FilterDropdown
           showIncompleteOnly={showIncompleteOnly}
           onToggle={(incomplete) => {
             console.log('🔍 [User] Filter toggled:', incomplete ? 'incomplete only' : 'all checks');
@@ -195,9 +216,9 @@ function App() {
             showToast(incomplete ? t('showing_incomplete_only') : t('showing_all_checks'), 'info');
           }}
         />
-        
-        <button 
-          className="export-btn" 
+
+        <button
+          className="export-btn"
           onClick={() => {
             console.log('📋 [User] Export button clicked');
             setShowExportPanel(true);
@@ -206,7 +227,7 @@ function App() {
         >
           📊 {t('export_report_button')}
         </button>
-        
+
         <ReportBugButton />
       </div>
 
@@ -218,10 +239,10 @@ function App() {
           ))}
         </div>
       </div>
-      
+
       {showExportPanel && (
-        <ExportPanel 
-          results={results} 
+        <ExportPanel
+          results={results}
           onCopy={() => {
             showToast(t('toast_copied'), 'success');
             setShowExportPanel(false);
@@ -229,7 +250,7 @@ function App() {
           onClose={() => setShowExportPanel(false)}
         />
       )}
-      
+
       <Toast toasts={toasts} onClose={removeToast} />
       <Footer />
     </div>

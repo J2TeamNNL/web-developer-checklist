@@ -306,5 +306,25 @@
   "no_incomplete_checks": {
     "message": "Không có check chưa hoàn thành",
     "description": "Export panel placeholder"
+  },
+  "error_no_valid_tab": {
+    "message": "Không tìm thấy tab website nào để phân tích. Hãy mở một website và thử lại.",
+    "description": "Error when no valid tab found"
+  },
+  "error_chrome_page": {
+    "message": "Không thể phân tích trang Chrome nội bộ (chrome://, chrome-extension://)",
+    "description": "Error when trying to analyze chrome pages"
+  },
+  "error_injection_failed": {
+    "message": "Không thể kết nối với trang. Vui lòng refresh trang và thử lại.",
+    "description": "Error when content script injection failed"
+  },
+  "error_csp_blocked": {
+    "message": "Website chặn extension bởi Content Security Policy. Không thể phân tích.",
+    "description": "Error when CSP blocks extension"
+  },
+  "error_generic": {
+    "message": "Đã xảy ra lỗi khi phân tích. Vui lòng thử lại.",
+    "description": "Generic error message"
   }
 }

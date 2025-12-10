@@ -306,5 +306,25 @@
   "no_incomplete_checks": {
     "message": "No incomplete checks",
     "description": "Export panel placeholder"
+  },
+  "error_no_valid_tab": {
+    "message": "No website tab found to analyze. Please open a website and try again.",
+    "description": "Error when no valid tab found"
+  },
+  "error_chrome_page": {
+    "message": "Cannot analyze Chrome internal pages (chrome://, chrome-extension://)",
+    "description": "Error when trying to analyze chrome pages"
+  },
+  "error_injection_failed": {
+    "message": "Could not connect to the page. Please refresh and try again.",
+    "description": "Error when content script injection failed"
+  },
+  "error_csp_blocked": {
+    "message": "Website blocked extension by Content Security Policy. Cannot analyze.",
+    "description": "Error when CSP blocks extension"
+  },
+  "error_generic": {
+    "message": "An error occurred during analysis. Please try again.",
+    "description": "Generic error message"
   }
 }
